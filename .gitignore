@@ -1,0 +1,29 @@
+# Local academic report (not pushed to GitHub)
+PROJECT_REPORT.md
+
+# Archived legacy datasets, models, scripts, and planning docs
+archive/
+
+# Raw modern Steam downloads (2.4 GB, reproducible via src/preprocessing/download_modern_datasets.py)
+data_modern_raw/
+
+# Python & Jupyter caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Editor & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

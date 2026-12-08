@@ -1,0 +1,39 @@
+{
+  "source": "Kozyriev 41M + FronkonGames 2026",
+  "games": {
+    "raw_merged_unique_ids": 135586,
+    "removed_dlc_spec": 0,
+    "removed_non_game_title": 9363,
+    "removed_software_genre": 1014,
+    "cleaned_games": 125209
+  },
+  "interactions": {
+    "raw_review_rows": 41154794,
+    "raw_positive_valid_games": 35191117,
+    "raw_negative_valid_games": 5835349,
+    "positive_ge1h_dedup": 33959310,
+    "hours_bins_raw_valid_games": {
+      "<1h": 2149152,
+      "1-5h": 5264239,
+      "5-20h": 10378273,
+      ">=20h": 23234802
+    },
+    "kcore_users": 3195414,
+    "kcore_items": 15316,
+    "kcore_positive_interactions": 22182272
+  },
+  "reviews": {
+    "train_catalog_reviews": 32637543,
+    "excluded_val_test_reviews": 7869997,
+    "global_neg_rate": 0.1448
+  },
+  "splits": {
+    "total_clean_users": 3195414,
+    "train_users_with_catalog_items": 2236789,
+    "val_eval_users": 479310,
+    "test_eval_users": 479307,
+    "catalog_items": 15300,
+    "train_nnz": 15520783
+  },
+  "elapsed_sec": 422.64
+}

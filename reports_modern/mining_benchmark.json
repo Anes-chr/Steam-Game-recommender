@@ -1,0 +1,50 @@
+[
+  {
+    "min_support": 0.005,
+    "n_transactions": 50000,
+    "n_freq_1items": 315,
+    "apriori_sec": 0.22,
+    "fpgrowth_sec": 0.423,
+    "eclat_sec": 0.039,
+    "closed_maximal_sec": 0.0,
+    "n_frequent_itemsets": 315,
+    "n_apriori_itemsets": 315,
+    "n_eclat_itemsets": 315,
+    "n_closed_itemsets": 315,
+    "n_maximal_itemsets": 315,
+    "closed_compression_pct": 0.0,
+    "maximal_compression_pct": 0.0
+  },
+  {
+    "min_support": 0.002,
+    "n_transactions": 50000,
+    "n_freq_1items": 667,
+    "apriori_sec": 0.586,
+    "fpgrowth_sec": 0.648,
+    "eclat_sec": 0.103,
+    "closed_maximal_sec": 0.004,
+    "n_frequent_itemsets": 748,
+    "n_apriori_itemsets": 748,
+    "n_eclat_itemsets": 748,
+    "n_closed_itemsets": 748,
+    "n_maximal_itemsets": 684,
+    "closed_compression_pct": 0.0,
+    "maximal_compression_pct": 8.56
+  },
+  {
+    "min_support": 0.001,
+    "n_transactions": 50000,
+    "n_freq_1items": 1173,
+    "apriori_sec": 1.679,
+    "fpgrowth_sec": 0.931,
+    "eclat_sec": 0.227,
+    "closed_maximal_sec": 0.074,
+    "n_frequent_itemsets": 2033,
+    "n_apriori_itemsets": 2033,
+    "n_eclat_itemsets": 2033,
+    "n_closed_itemsets": 2033,
+    "n_maximal_itemsets": 1782,
+    "closed_compression_pct": 0.0,
+    "maximal_compression_pct": 12.35
+  }
+]

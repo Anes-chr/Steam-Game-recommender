@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --inset: #fafafa;
+      --line: #e5e7eb;
+      --line-strong: #d1d5db;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --text-lg: 1rem;
+      --text-md: 0.875rem;
+      --text-sm: 0.8125rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: var(--text-md);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .wordmark {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .catalog-note {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .controls {
+      position: sticky;
+      top: 24px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .preset-select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--inset);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-md);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preset-select:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: var(--text-md);
+      transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+      display: none;
+    }
+
+    .drop-item {
+      padding: 8px 11px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drop-item:last-child { border-bottom: none; }
+    .drop-item:hover { background: var(--inset); }
+
+    .drop-name {
+      font-size: var(--text-md);
+      color: var(--ink);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drop-meta {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .library-list {
+      border-top: 1px solid var(--line);
+      margin-bottom: 18px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .library-empty {
+      padding: 14px 0;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lib-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lib-name {
+      font-size: var(--text-md);
+      color: var(--ink);
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lib-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .hrs-input {
+      width: 54px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      color: var(--ink);
+      background: var(--bg);
+      text-align: right;
+    }
+
+    .hrs-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .unit {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .remove-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: var(--text-lg);
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .remove-btn:hover { color: var(--ink); }
+
+    .slider-block {
+      margin-bottom: 16px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .k-select {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-md);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .k-select:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .refresh-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: var(--text-md);
+      font-weight: 500;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .refresh-btn:hover {
+      background: #1f2937;
+    }
+
+    .results {
+      min-width: 0;
+    }
+
+    .results-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .rec-row {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rec-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .rec-rank {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      min-width: 18px;
+    }
+
+    .rec-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .rec-meta-inline {
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .rec-reason {
+      padding-left: 28px;
+      margin-top: 3px;
+      font-size: var(--text-md);
+      color: var(--muted);
+    }
+
+    .rec-actions {
+      padding-left: 28px;
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .details-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 1px 0;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .details-btn.secondary {
+      color: var(--muted);
+    }
+
+    .details-btn:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+
+    .rec-details {
+      margin: 10px 0 2px 28px;
+      padding: 11px 14px;
+      background: var(--inset);
+      border-left: 1px solid var(--line-strong);
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .rec-details[hidden] {
+      display: none;
+    }
+
+    .detail-rule {
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .detail-grid {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+
+    .detail-grid strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .game-detail-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .game-thumb {
+      width: 148px;
+      height: auto;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+    }
+
+    .game-desc {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: var(--text-md);
+      line-height: 1.5;
+      max-width: 62ch;
+    }
+
+    .steam-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .steam-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      padding: 36px 0;
+      font-size: var(--text-md);
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .controls {
+        position: static;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .topbar-inner {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .layout {
+        padding: 20px 16px 48px;
+      }
+      .rec-reason, .rec-actions, .rec-details {
+        padding-left: 0;
+        margin-left: 0;
+      }
+      .game-detail-wrap {
+        flex-direction: column;
+      }
+      .game-thumb {
+        width: 100%;
+        max-width: 240px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="/">Steam Recommender</a>
+      <span class="catalog-note" id="catalogNote">Loading catalog...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="controls">
+      <label class="field-label" for="presetSelect">Preset library</label>
+      <select class="preset-select" id="presetSelect">
+        <option value="">Choose a preset...</option>
+      </select>
+
+      <label class="field-label" for="searchInput">Add games manually</label>
+      <div class="search-wrap">
+        <input class="search-input" type="text" id="searchInput" placeholder="Search Steam games..." autocomplete="off" />
+        <div class="dropdown" id="searchDropdown"></div>
+      </div>
+
+      <div class="library-list" id="selectedList"></div>
+
+      <div class="slider-block">
+        <div class="slider-row">
+          <span>Safe</span>
+          <span class="slider-val" id="sliderVal">0.35</span>
+          <span>Discovery</span>
+        </div>
+        <input type="range" id="discoverySlider" min="0" max="1" step="0.05" value="0.35" aria-label="Discovery weight" />
+      </div>
+
+      <div class="action-row">
+        <select class="k-select" id="topKSelect" aria-label="Number of recommendations">
+          <option value="5">Top 5</option>
+          <option value="10" selected>Top 10</option>
+          <option value="15">Top 15</option>
+          <option value="20">Top 20</option>
+        </select>
+        <button type="button" class="refresh-btn" id="recommendBtn">Refresh</button>
+      </div>
+    </aside>
+
+    <section class="results">
+      <div class="results-bar">
+        <span id="resultsCount">Recommendations</span>
+        <span id="latencyLabel"></span>
+      </div>
+      <div id="resultsContainer">
+        <div class="empty-state">Choose a preset or add games to view recommendations.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let selectedGames = [];
+    let presetsData = [];
+    const gameDetailsCache = new Map();
+
+    const presetSelect = document.getElementById("presetSelect");
+    const searchInput = document.getElementById("searchInput");
+    const dropdown = document.getElementById("searchDropdown");
+    const selectedList = document.getElementById("selectedList");
+    const slider = document.getElementById("discoverySlider");
+    const sliderVal = document.getElementById("sliderVal");
+    const topKSelect = document.getElementById("topKSelect");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const resultsCount = document.getElementById("resultsCount");
+    const latencyLabel = document.getElementById("latencyLabel");
+    const catalogNote = document.getElementById("catalogNote");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSelected() {
+      if (selectedGames.length === 0) {
+        selectedList.innerHTML = `<div class="library-empty">No games selected.</div>`;
+        return;
+      }
+      selectedList.innerHTML = selectedGames.map((g, idx) => `
+        <div class="lib-row">
+          <span class="lib-name" title="${escapeHtml(g.app_name)}">${escapeHtml(g.app_name)}</span>
+          <div class="lib-right">
+            <input class="hrs-input" type="number" min="1" max="10000" value="${g.hours}" aria-label="Hours for ${escapeHtml(g.app_name)}" onchange="updateHours(${idx}, this.value)" />
+            <span class="unit">h</span>
+            <button type="button" class="remove-btn" onclick="removeGame(${idx})" aria-label="Remove ${escapeHtml(g.app_name)}">&times;</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.updateHours = (idx, val) => {
+      selectedGames[idx].hours = Math.max(1, parseFloat(val) || 1);
+      presetSelect.value = "";
+      fetchRecommendations();
+    };
+
+    window.removeGame = (idx) => {
+      selectedGames.splice(idx, 1);
+      presetSelect.value = "";
+      renderSelected();
+      if (selectedGames.length > 0) {
+        fetchRecommendations();
+      } else {
+        resultsCount.textContent = "Recommendations";
+        latencyLabel.textContent = "";
+        resultsContainer.innerHTML = `<div class="empty-state">Choose a preset or add games to view recommendations.</div>`;
+      }
+    };
+
+    window.addGame = (item) => {
+      if (!selectedGames.some((g) => g.item_id === item.item_id)) {
+        selectedGames.push({ item_id: item.item_id, app_name: item.app_name, hours: 25 });
+        presetSelect.value = "";
+        renderSelected();
+        fetchRecommendations();
+      }
+      dropdown.style.display = "none";
+      searchInput.value = "";
+    };
+
+    presetSelect.addEventListener("change", () => {
+      const idx = presetSelect.value;
+      if (idx === "") return;
+      const pr = presetsData[parseInt(idx, 10)];
+      if (!pr) return;
+      selectedGames = pr.games.map((x) => ({ ...x }));
+      renderSelected();
+      fetchRecommendations();
+    });
+
+    slider.addEventListener("input", () => {
+      sliderVal.textContent = parseFloat(slider.value).toFixed(2);
+      if (selectedGames.length > 0) fetchRecommendations();
+    });
+
+    topKSelect.addEventListener("change", () => {
+      if (selectedGames.length > 0) fetchRecommendations();
+    });
+
+    let searchTimer = null;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      const q = searchInput.value.trim();
+      searchTimer = setTimeout(async () => {
+        if (!q) {
+          dropdown.style.display = "none";
+          return;
+        }
+        const res = await fetch(`/games/search?q=${encodeURIComponent(q)}&limit=10`);
+        const data = await res.json();
+        if (!data.results.length) {
+          dropdown.innerHTML = `<div class="drop-item"><span class="drop-meta">No matching games</span></div>`;
+        } else {
+          dropdown.innerHTML = data.results.map((r) => `
+            <div class="drop-item" data-id="${escapeHtml(r.item_id)}" data-name="${escapeHtml(r.app_name)}">
+              <span class="drop-name">${escapeHtml(r.app_name)}</span>
+              <span class="drop-meta">${escapeHtml(r.genres.slice(0, 2).join(", ") || "Game")}</span>
+            </div>
+          `).join("");
+          dropdown.querySelectorAll(".drop-item[data-id]").forEach((el) => {
+            el.addEventListener("click", () => {
+              addGame({ item_id: el.dataset.id, app_name: el.dataset.name });
+            });
+          });
+        }
+        dropdown.style.display = "block";
+      }, 140);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) dropdown.style.display = "none";
+    });
+
+    function shortReason(rec) {
+      const b = rec.because && rec.because[0];
+      if (!b) return "Recommended from your library";
+      const ant = b.antecedents[0] || "";
+      if (ant.includes("(cold-start")) {
+        const cleanName = ant.split(" (cold-start")[0];
+        return `Similar tags to ${cleanName} · Similarity ${b.confidence.toFixed(2)}`;
+      }
+      if (ant.startsWith("Tag:")) {
+        return `${ant} · Lift ${b.lift}x`;
+      }
+      if (ant.startsWith("Shared tags:") || ant.startsWith("Genre-matched")) {
+        return ant;
+      }
+      return `Because you played ${b.antecedents.join(" + ")} · Lift ${b.lift}x`;
+    }
+
+    function formatRuleLine(b, targetName) {
+      const ants = escapeHtml(b.antecedents.join(" + "));
+      if (b.confidence > 0 && b.lift > 1.0) {
+        const parts = [`Conf ${(b.confidence * 100).toFixed(1)}%`, `Lift ${b.lift}x`];
+        if (b.kulczynski !== undefined) parts.push(`Kulc ${b.kulczynski}`);
+        if (b.ir !== undefined) parts.push(`IR ${b.ir}`);
+        if (b.p_value !== undefined) parts.push(`p=${b.p_value}`);
+        return `<div class="detail-rule">${ants} &rarr; ${escapeHtml(targetName)} <span class="drop-meta">(${parts.join(" · ")})</span></div>`;
+      }
+      if (b.confidence > 0) {
+        return `<div class="detail-rule">${ants} <span class="drop-meta">(Cosine ${b.confidence.toFixed(3)})</span></div>`;
+      }
+      return `<div class="detail-rule">${ants}</div>`;
+    }
+
+    function friendlyTier(tier) {
+      if (tier.startsWith("Tier 1+2")) return "Item rules + cold-start fusion";
+      if (tier.startsWith("Tier 1")) return "Item rules";
+      if (tier.startsWith("Tier 2: Cold-Start")) return "Cold-start tag match";
+      if (tier.startsWith("Tier 2")) return "Tag rules fallback";
+      return "Genre popularity fallback";
+    }
+
+    async function loadGameDetails(itemId, container) {
+      container.innerHTML = `<span>Loading game details...</span>`;
+      let info = gameDetailsCache.get(itemId);
+      if (!info) {
+        try {
+          const res = await fetch(`/games/${encodeURIComponent(itemId)}`);
+          if (!res.ok) {
+            delete container.dataset.loaded;
+            container.innerHTML = res.status === 404
+              ? `<span>Game details unavailable (restart uvicorn if it was started before the latest update).</span>`
+              : `<span>Game details unavailable.</span>`;
+            return;
+          }
+          info = await res.json();
+          gameDetailsCache.set(itemId, info);
+        } catch (_err) {
+          delete container.dataset.loaded;
+          container.innerHTML = `<span>Game details unavailable.</span>`;
+          return;
+        }
+      }
+
+      const imgHtml = info.header_image
+        ? `<img class="game-thumb" src="${escapeHtml(info.header_image)}" alt="${escapeHtml(info.app_name)}" loading="lazy" onerror="this.style.display='none'" />`
+        : "";
+      const descText = info.short_description
+        ? escapeHtml(info.short_description)
+        : "No store description available in this catalog snapshot.";
+      const revText = info.positive_pct !== null
+        ? `${info.positive_pct}% positive (${(info.positive + info.negative).toLocaleString()} reviews)`
+        : "N/A";
+      const mcText = info.metacritic_score > 0 ? `${info.metacritic_score}/100` : "N/A";
+
+      container.innerHTML = `
+        <div class="game-detail-wrap">
+          ${imgHtml}
+          <div style="flex:1; min-width:0;">
+            <p class="game-desc">${descText}</p>
+            <div class="detail-grid" style="margin-top:0; padding-top:6px;">
+              ${info.release_date ? `<span>Released: <strong>${escapeHtml(info.release_date)}</strong></span>` : ""}
+              <span>Developer: <strong>${escapeHtml(info.developer)}</strong></span>
+              <span>Publisher: <strong>${escapeHtml(info.publisher)}</strong></span>
+              <span>Reviews: <strong>${revText}</strong></span>
+              <span>Metacritic: <strong>${mcText}</strong></span>
+              ${info.estimated_owners ? `<span>Est. owners: <strong>${escapeHtml(info.estimated_owners)}</strong></span>` : ""}
+              <span>Tags: <strong>${escapeHtml((info.tags || []).join(", ") || "N/A")}</strong></span>
+              ${info.specs && info.specs.length ? `<span>Features: <strong>${escapeHtml(info.specs.join(", "))}</strong></span>` : ""}
+              <a class="steam-link" href="${escapeHtml(info.steam_url)}" target="_blank" rel="noopener noreferrer">Open on Steam</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchRecommendations() {
+      if (selectedGames.length === 0) return;
+      const payload = {
+        games: selectedGames.map((g) => ({ item_id: g.item_id, hours: g.hours })),
+        top_k: parseInt(topKSelect.value, 10),
+        discovery_weight: parseFloat(slider.value),
+      };
+      const res = await fetch("/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      resultsCount.textContent = `${data.recommendations.length} recommendations`;
+      latencyLabel.textContent = `${data.latency_ms} ms`;
+
+      if (!data.recommendations.length) {
+        resultsContainer.innerHTML = `<div class="empty-state">No recommendations found.</div>`;
+        return;
+      }
+
+      resultsContainer.innerHTML = data.recommendations.map((rec, i) => {
+        const genresText = rec.genres.slice(0, 3).join(", ") || "Game";
+        const priceText = rec.price > 0 ? `$${rec.price.toFixed(2)}` : "Free";
+        const predHtml = (rec.because || []).map((b) => formatRuleLine(b, rec.app_name)).join("");
+
+        return `
+          <article class="rec-row">
+            <div class="rec-main">
+              <span class="rec-rank">${i + 1}</span>
+              <span class="rec-title">${escapeHtml(rec.app_name)}</span>
+              <span class="rec-meta-inline">${escapeHtml(genresText)} · ${priceText}</span>
+            </div>
+            <div class="rec-reason">${escapeHtml(shortReason(rec))}</div>
+            <div class="rec-actions">
+              <button type="button" class="details-btn pred-btn" aria-expanded="false" data-idx="${i}">Show prediction details</button>
+              <button type="button" class="details-btn secondary game-btn" aria-expanded="false" data-idx="${i}" data-id="${escapeHtml(rec.item_id)}">See game details</button>
+            </div>
+            <div class="rec-details" id="pred-${i}" hidden>
+              ${predHtml}
+              <div class="detail-grid">
+                <span>Method: <strong>${escapeHtml(friendlyTier(rec.tier))}</strong></span>
+                <span>Score: <strong>${rec.score}</strong></span>
+                <span>Novelty: <strong>${rec.novelty} bits</strong></span>
+                <span>Players: <strong>${rec.n_train_players.toLocaleString()}</strong></span>
+                <span>Dislike est.: <strong>${(rec.dislike_rate * 100).toFixed(1)}%</strong></span>
+                <span>Tags: <strong>${escapeHtml(rec.tags.join(", ") || "N/A")}</strong></span>
+              </div>
+            </div>
+            <div class="rec-details" id="game-${i}" hidden></div>
+          </article>
+        `;
+      }).join("");
+
+      resultsContainer.querySelectorAll(".pred-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById(`pred-${btn.dataset.idx}`);
+          const isOpen = !panel.hidden;
+          panel.hidden = isOpen;
+          btn.setAttribute("aria-expanded", String(!isOpen));
+          btn.textContent = isOpen ? "Show prediction details" : "Hide prediction details";
+        });
+      });
+
+      resultsContainer.querySelectorAll(".game-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById(`game-${btn.dataset.idx}`);
+          const isOpen = !panel.hidden;
+          panel.hidden = isOpen;
+          btn.setAttribute("aria-expanded", String(!isOpen));
+          btn.textContent = isOpen ? "See game details" : "Hide game details";
+          if (!isOpen && !panel.dataset.loaded) {
+            panel.dataset.loaded = "1";
+            loadGameDetails(btn.dataset.id, panel);
+          }
+        });
+      });
+    }
+
+    document.getElementById("recommendBtn").addEventListener("click", fetchRecommendations);
+
+    async function init() {
+      const [hRes, pRes] = await Promise.all([fetch("/health"), fetch("/presets")]);
+      const h = await hRes.json();
+      const label = h.dataset === "data_modern" ? "Modern Steam" : "UCSD Steam";
+      catalogNote.textContent = `${h.n_catalog.toLocaleString()} catalog games · ${label}`;
+
+      const p = await pRes.json();
+      presetsData = p.presets || [];
+      presetsData.forEach((pr, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Preset: ${pr.name}`;
+        presetSelect.appendChild(opt);
+      });
+
+      if (presetsData.length > 0) {
+        presetSelect.value = "0";
+        selectedGames = presetsData[0].games.map((x) => ({ ...x }));
+        renderSelected();
+        fetchRecommendations();
+      } else {
+        renderSelected();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
