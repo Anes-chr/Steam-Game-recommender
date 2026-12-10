@@ -248,8 +248,9 @@ def plot_06_pareto_and_bias(bench_res):
     axes[1].bar(x + 0.18, top1, width=0.36, color="#f59e0b", label="Top-1% Popular Share (0-1)")
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(short, rotation=28, ha="right", fontsize=8)
+    axes[1].set_ylim(0, 1.24)
     axes[1].set_title("Popularity Bias Audit (Test Split)")
-    axes[1].legend()
+    axes[1].legend(loc="upper right", fontsize=8.5, framealpha=0.92)
 
     fig.tight_layout()
     fig.savefig(FIG_DIR / "06_safe_vs_discovery_pareto.png")
@@ -291,12 +292,13 @@ def plot_modern_prep(prep):
     axes[0].legend()
 
     g = prep["games"]
-    stages = ["Merged\nUnique IDs", "Removed:\nDLC Specs", "Removed:\nPlaytest/OST", "Removed:\nSoftware", "Cleaned\nCatalog"]
-    vals = [g["raw_merged_unique_ids"], g["removed_dlc_spec"], g["removed_non_game_title"], g["removed_software_genre"], g["cleaned_games"]]
-    cols = ["#64748b", "#ef4444", "#f97316", "#eab308", "#10b981"]
+    stages = ["Merged\nUnique IDs", "Removed:\nPlaytest/DLC/OST", "Removed:\nSoftware", "Cleaned\nCatalog"]
+    vals = [g["raw_merged_unique_ids"], g["removed_non_game_title"], g["removed_software_genre"], g["cleaned_games"]]
+    cols = ["#64748b", "#f97316", "#eab308", "#10b981"]
     bars = axes[1].bar(stages, vals, color=cols, edgecolor="black", linewidth=0.5)
     for b, v in zip(bars, vals):
-        axes[1].text(b.get_x() + b.get_width() / 2, v + 800, f"{v:,}", ha="center", va="bottom", fontsize=8.5)
+        axes[1].text(b.get_x() + b.get_width() / 2, v + 1200, f"{v:,}", ha="center", va="bottom", fontsize=8.5)
+    axes[1].set_ylim(0, max(vals) * 1.12)
     axes[1].set_title("FronkonGames + Kozyriev Catalog Cleaning")
     axes[1].set_ylabel("Games")
 
