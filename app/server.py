@@ -118,6 +118,10 @@ def health():
         "n_tag_rules": len(REC.tag_rules_df),
     }
 
+@app.get("/ping")
+def ping():
+    return True
+
 
 @app.get("/games/search")
 def search_games(q: str = Query(default="", max_length=80), limit: int = Query(default=12, ge=1, le=30)):
